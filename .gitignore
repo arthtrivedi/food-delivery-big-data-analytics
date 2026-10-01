@@ -216,3 +216,41 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Big Data project artifacts
+# Large/raw datasets and archives
+*.csv
+*.jsonl
+*.parquet
+*.avro
+*.orc
+*.gz
+*.zip
+*.tar
+*.tgz
+*.bz2
+*.7z
+
+# Keep dataset docs/sample placeholders, but ignore larger dropped data files
+/dataset/raw/
+/dataset/processed/
+
+# Distributed storage/runtime outputs
+/output/*
+!/output/README.md
+
+# Hadoop / Spark runtime artifacts
+hadoop-*.log
+spark-*.log
+logs/
+*.out
+*.err
+.metastore_db/
+spark-warehouse/
+
+# Cluster and local credentials
+*.pem
+*.key
+*.crt
+secrets/
+credentials/

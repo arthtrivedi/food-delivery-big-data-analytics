@@ -1,0 +1,3 @@
+# Initial dependency baseline for planned implementation
+pymongo
+pyspark
