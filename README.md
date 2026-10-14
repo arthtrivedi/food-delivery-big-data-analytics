@@ -1,71 +1,164 @@
-# Food Delivery Big Data Analytics
+# Food Delivery Analytics and Optimization
 
-## Project Overview
-This repository hosts a university Big Data Systems project focused on building a distributed food-delivery analytics platform using MongoDB, Hadoop HDFS, and Apache Spark/PySpark.
+This project analyses a verified 10-million-row food-delivery dataset with HDFS, PySpark, MongoDB, and reproducible charts. Work is intentionally delivered in approval-gated phases.
 
-## Problem Statement
-Food-delivery platforms generate high-volume, high-velocity operational data (orders, delivery events, customer activity, and location context). Traditional single-node processing is not sufficient for scalable analytics, so this project plans a distributed architecture for storage and processing.
+## Current status
 
-## Objectives
-- Build a genuine distributed data pipeline for food-delivery analytics.
-- Use MongoDB for NoSQL ingestion and flexible semi-structured storage.
-- Use Hadoop HDFS for distributed storage across cluster nodes.
-- Use Spark/PySpark for distributed preprocessing, processing, and analytics.
-- Prepare the project for Spark DataFrame/RDD workflows and MLlib-based modeling.
+- Phase 1: complete — see `reports/environment_report.md` and `reports/data_quality_report.md`.
+- Phase 2: complete — project scaffold and configuration are in place.
+- Phase 3: complete — raw CSV ingested once into HDFS, byte-size verified, and read by Spark.
+- Phase 4: complete — eight validated Spark aggregate datasets generated from HDFS.
+- Phase 5: complete — documented 1M-row MongoDB subset imported and queried.
+- Phase 6: complete — scope-aware Spark/MongoDB comparison and timing report generated.
+- Phase 7: complete — seven charts generated from saved aggregate outputs.
+- Phase 8: complete — final service/artifact validation and project handoff generated.
 
-## Technology Stack
-- MongoDB Community Edition
-- Hadoop HDFS
-- Apache Spark / PySpark
-- Spark DataFrames and RDDs
-- Spark MLlib
-- Python
+## Layout
 
-## Planned Architecture
-Planned layers:
-1. **Ingestion Layer**: Source data intake and NoSQL staging in MongoDB.
-2. **Distributed Storage Layer**: Raw/intermediate datasets persisted in HDFS.
-3. **Distributed Processing Layer**: Spark jobs for cleaning, transformations, and aggregations.
-4. **Analytics Layer**: Spark analytics and MLlib workflows (after schema validation).
-5. **Reporting Layer**: Documented outputs, screenshots, and final academic presentation artifacts.
+| Path | Purpose |
+|---|---|
+| `config/settings.json` | Central non-secret paths and service settings |
+| `src/ingestion/` | HDFS ingestion code (Phase 3) |
+| `src/analytics/` | Spark analytics code (Phase 4) |
+| `src/mongodb/` | MongoDB import and aggregation code (Phase 5) |
+| `src/visualization/` | Chart generation code (Phase 7) |
+| `tests/` | Deterministic tests |
+| `results/` | Generated aggregates and charts; ignored by Git |
+| `reports/` | Validation and project reports |
 
-## MongoDB Role
-MongoDB is planned as the NoSQL data layer for ingesting and storing flexible food-delivery records before distributed processing.
+## Prerequisites
 
-## HDFS Role
-HDFS is planned as the distributed file system for storing large datasets and intermediate processing outputs across cluster nodes.
+- Hadoop/HDFS running at `hdfs://localhost:9000`.
+- The project virtual environment at `.venv`.
+- A usable temporary directory for Spark. For this Windows setup, set `TEMP` and `TMP` before Spark commands.
+- MongoDB running locally at `mongodb://localhost:27017/` for Phase 5.
 
-## Spark Role
-Spark/PySpark is planned for distributed preprocessing, transformation, large-scale computation, and analytics/ML tasks.
+## Phase 2 verification
 
-## Planned Analytics
-Planned analytics include delivery performance insights, customer behavior features, and clustering/segmentation workflows. Analytics implementation will begin only after the real dataset schema is verified.
+From PowerShell in this folder:
 
-## 3-Node Cluster Requirement
-This project is planned to demonstrate a minimum 3-node setup:
-- 1 Master node
-- 2 Worker nodes
+```powershell
+.\.venv\Scripts\Activate.ps1
+$env:TEMP = "C:\Users\Asus\AppData\Local\Temp"
+$env:TMP = "C:\Users\Asus\AppData\Local\Temp"
+python -m unittest discover -s tests -v
+```
 
-The final project demonstration must include node configuration, cluster status evidence, HDFS data distribution, distributed Spark execution, and final results.
+## Phase 3: HDFS ingestion and verification
 
-## Data Pipeline (Planned)
-1. Acquire/prepare approved dataset metadata and schema.
-2. Ingest data into MongoDB staging collections.
-3. Move data to HDFS distributed storage.
-4. Run distributed Spark preprocessing and transformations.
-5. Execute analytics/ML steps on the cluster.
-6. Export documented outputs for evaluation.
+Run these commands from a Windows PowerShell session where `hdfs dfs -ls /` already succeeds. The ingestion script does not overwrite an existing final file; it stops on a different-size file or an interrupted staging upload.
 
-## Team Responsibilities
-Detailed ownership is in [`docs/contribution-plan.md`](docs/contribution-plan.md). Summary:
-- Student 1: MongoDB/NoSQL, ingestion, HDFS, cluster configuration.
-- Student 2: Spark/PySpark, distributed processing, analytics, feature engineering, K-Means segmentation.
-- Both: Integration, testing, documentation, final presentation.
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m src.ingestion.hdfs_ingest --hdfs-bin C:\hadoop-3.3.6\bin\hdfs.cmd
+python -m src.ingestion.verify_hdfs_spark --full-count
+```
 
-## Development Approach
-- Incremental branch-based development using pull requests.
-- Clear commit history to show individual contributions.
-- Minimum five meaningful commits per student across the project timeline.
-- Documentation-first setup, then phased implementation of ingestion, storage, processing, and analytics.
+If a prior upload was interrupted after the staging copy completed, do not upload again. Inspect the HDFS staging file and use the explicit recovery mode, which verifies its byte size before renaming it:
 
-> **Current status:** This repository currently contains only the initial academic project skeleton and planning documentation. Cluster setup, analytics implementation, and benchmark/results generation are intentionally pending.
+```powershell
+python -m src.ingestion.hdfs_ingest --hdfs-bin C:\hadoop-3.3.6\bin\hdfs.cmd --finalize-staging
+```
+
+## Phase 4: Spark analytics
+
+Run the distributed analytics against the HDFS raw file. It validates the schema, records source and valid row counts, overwrites prior aggregate outputs, and writes eight result datasets plus an execution report.
+
+```powershell
+$env:TEMP = "C:\Users\Asus\AppData\Local\Temp"
+$env:TMP = "C:\Users\Asus\AppData\Local\Temp"
+python -m src.analytics.spark_analytics
+```
+
+Outputs appear under `results/` and `reports/spark_analytics_execution_report.md`. The metrics cover traffic, weather, distance, satisfaction, restaurants, locations, delivery methods, and risk combinations. Run the tests before executing the full job:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+See `reports/spark_analytics_results_summary.md` for definitions, business interpretation, and the actual observed results from the verified 10M-row run.
+
+## Phase 5: MongoDB import and queries
+
+First perform the storage preflight. It makes no database changes:
+
+```powershell
+python -m src.mongodb.mongo_import --estimate-only
+```
+
+Only if its conservative storage estimate fits the free space at the configured MongoDB data path, run the resumable batch import and then aggregation queries:
+
+```powershell
+python -m src.mongodb.mongo_import
+python -m src.mongodb.mongo_analytics
+```
+
+Documents use `order_id` as MongoDB `_id`, and `ReplaceOne(..., upsert=True)` prevents duplicates on repeat imports. The importer never deletes documents. It writes `reports/mongodb_import_validation_report.md`; aggregation CSVs are saved under `results/mongodb/`.
+
+The approved MongoDB-only subset uses exactly 1,000,000 source rows: IDs whose numeric component is divisible by 10. Spark outputs remain based on all 10,000,000 HDFS rows.
+
+```powershell
+python -m src.mongodb.mongo_import --subset-every 10
+python -m src.mongodb.mongo_analytics
+```
+
+## Phase 6: Engine comparison and timing
+
+Run the comparison only after Phase 4 and Phase 5 outputs and services are available:
+
+```powershell
+$env:TEMP = "C:\Users\Asus\AppData\Local\Temp"
+$env:TMP = "C:\Users\Asus\AppData\Local\Temp"
+python -m src.analytics.compare_engines
+```
+
+This performs the three common aggregate definitions against the full 10M-row HDFS
+source in Spark and the deterministic 1M-row MongoDB subset. It records measured
+execution time, values, and scope-aware differences in `results/engine_comparison.csv`
+and `reports/engine_comparison_report.md`. It deliberately does not claim exact
+numeric equivalence between the two data scopes.
+
+## Phase 7: Visualization
+
+Generate charts entirely from the saved aggregate outputs:
+
+```powershell
+python -m src.visualization.generate_charts
+```
+
+Seven PNG charts are written to `results/charts/`, with their source and scope
+documented in `reports/visualization_report.md`. The Spark/MongoDB comparison chart
+is explicitly labeled full-10M versus deterministic-1M subset.
+
+## Phase 8: Final reproducibility and handoff
+
+Run the final validator with HDFS and MongoDB running:
+
+```powershell
+python -m src.reproducibility.final_validation --hdfs-bin C:\hadoop-3.3.6\bin\hdfs.cmd
+```
+
+It validates the local schema, HDFS byte parity, MongoDB's documented subset and
+indexes, saved analytics/charts, and the test suite. It writes
+`reports/final_reproducibility_report.md` and `reports/final_project_handoff.md`.
+
+Expected HDFS destination: `/food_delivery/raw/food_delivery_10M.csv`. Reports are written to `reports/hdfs_verification_report.md` and `reports/spark_hdfs_read_report.md`.
+
+For a no-HDFS safety check:
+
+```powershell
+python -m src.ingestion.hdfs_ingest --dry-run
+```
+
+## Planned execution sequence
+
+1. Validate the environment and local CSV (completed).
+2. Validate the project configuration and scaffold (completed).
+3. Upload and verify one raw CSV copy in HDFS.
+4. Run Spark analytics against the HDFS input and save aggregates.
+5. Batch-import data to MongoDB and run equivalent aggregation queries.
+6. Compare equivalent Spark and MongoDB results using measured timings.
+7. Generate charts from saved aggregates.
+8. Run the final reproducibility suite and prepare team handoff materials.
+
+Do not run later-phase commands until their implementation has been reviewed and approved.
