@@ -1,0 +1,41 @@
+{
+  "project": {
+    "name": "food-delivery-analytics",
+    "description": "Food delivery analytics and optimization using HDFS, Spark, and MongoDB"
+  },
+  "paths": {
+    "raw_dataset": "food_delivery_10M.csv",
+    "sample_dataset": "food_delivery_dataset.csv",
+    "reports_dir": "reports",
+    "results_dir": "results",
+    "logs_dir": "logs"
+  },
+  "hdfs": {
+    "base_uri": "hdfs://localhost:9000",
+    "raw_dir": "/food_delivery/raw",
+    "processed_dir": "/food_delivery/processed"
+  },
+  "spark": {
+    "master": "local[2]",
+    "app_name": "food_delivery_analytics",
+    "temp_dir": "C:/Users/Asus/AppData/Local/Temp"
+  },
+  "mongodb": {
+    "uri": "mongodb://localhost:27017/",
+    "database": "food_delivery",
+    "collection": "orders",
+    "batch_size": 10000,
+    "data_path": "C:/Program Files/MongoDB/Server/8.2/data"
+  },
+  "schema": {
+    "columns": [
+      "order_id", "restaurant_id", "food_item", "order_time", "delivery_time",
+      "delivery_distance", "order_value", "delivery_method", "traffic_condition",
+      "weather_condition", "delivery_delay", "route_taken", "customer_id", "age",
+      "gender", "location", "order_history", "customer_rating", "preferred_cuisine",
+      "order_frequency", "loyalty_program", "food_temperature", "food_freshness",
+      "packaging_quality", "food_condition", "customer_satisfaction", "small_route",
+      "bike_friendly_route", "route_type", "route_efficiency", "traffic_avoidance"
+    ]
+  }
+}
